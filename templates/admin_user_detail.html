@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Detail Nasabah{% endblock %}
+{% block content %}
+<h2>Detail Nasabah: {{ user.full_name }} ({{ user.username }})</h2>
+<p>Saldo: Rp {{ "%.2f"|format(user.saldo) }}</p>
+<p>Role: {{ user.role }}</p>
+<p>Bergabung: {{ user.created_at.strftime('%d-%m-%Y %H:%M') if user.created_at else '-' }}</p>
+<h3>Riwayat Transaksi</h3>
+<table>
+    <thead>
+        <tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Deskripsi</th><th>Rekening Terkait</th></tr>
+    </thead>
+    <tbody>
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t.timestamp.strftime('%d-%m-%Y %H:%M') if t.timestamp else '-' }}</td>
+            <td>{{ t.type }}</td>
+            <td>{{ "%.2f"|format(t.amount) }}</td>
+            <td>{{ t.description or '-' }}</td>
+            <td>{{ t.related_username or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('admin_dashboard') }}">Kembali ke Dashboard Admin</a>
+{% endblock %}

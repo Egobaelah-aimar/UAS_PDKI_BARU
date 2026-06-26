@@ -1,0 +1,18 @@
+body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f4f4; }
+nav { background: #2c3e50; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+nav a { color: white; text-decoration: none; margin-left: 15px; }
+nav a:hover { text-decoration: underline; }
+.container { max-width: 1000px; margin: 20px auto; padding: 20px; background: white; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.flash { background: #e74c3c; color: white; padding: 10px; margin: 10px 0; border-radius: 5px; }
+.saldo-box { background: #ecf0f1; padding: 15px; border-radius: 5px; margin: 20px 0; }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+.form-group input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+button { background: #2c3e50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+button:hover { background: #1a252f; }
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+th { background: #34495e; color: white; }
+.profile-table th { width: 30%; background: #ecf0f1; color: #2c3e50; }
+.btn-back { display: inline-block; margin-top: 20px; background: #95a5a6; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px; }
+.btn-back:hover { background: #7f8c8d; }
