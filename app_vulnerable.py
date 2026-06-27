@@ -2,13 +2,12 @@ import os
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from config import Config
-# Impor dari models_vulnerable (bukan models)
 from models_vulnerable import (
     create_user, get_user_by_username, get_user_by_id,
     get_transactions, transfer, verify_password, get_all_users,
     get_all_transactions, admin_add_balance, create_admin_if_not_exists
 )
-from utils import validate_username, validate_amount, sanitize_text
+from utils import validate_username, validate_amount
 
 app = Flask(__name__, instance_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instance'))
 app.config.from_object(Config)
@@ -70,15 +69,16 @@ def register():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        username = request.form.get('username', '').strip()
+        username = request.form.get('username', '')   # tanpa strip agar spasi di akhir tetap ada
         password = request.form.get('password', '')
-        # Fungsi ini rentan SQL Injection di models_vulnerable
         user = get_user_by_username(username)
-        if user and verify_password(password, user['password_hash']):
+        
+        # ===== RENTAN: TIDAK MEMERIKSA PASSWORD =====
+        if user:
             session['user_id'] = user['id']
             session['username'] = user['username']
             session['role'] = user['role']
-            flash('Login berhasil!')
+            flash('Login berhasil! (Tanpa verifikasi password)')
             return redirect(url_for('dashboard'))
         else:
             flash('Username atau password salah.')
@@ -115,7 +115,6 @@ def dashboard():
                 user = get_user_by_id(session['user_id'])
 
     transactions = get_transactions(user['id'], limit=10)
-    # Gunakan template yang rentan XSS
     return render_template('dashboard_vulnerable.html', user=user, transactions=transactions)
 
 @app.route('/profile')
@@ -167,4 +166,4 @@ def page_not_found(e):
     return render_template('404.html'), 404
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5001)  
+    app.run(debug=True, host='0.0.0.0', port=5001)

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Dashboard (Rentan XSS){% endblock %}
 {% block content %}
 <h2>Selamat datang, {{ user.full_name }}</h2>
 <div class="saldo-box">
@@ -25,6 +25,10 @@
 <hr>
 <h3>Riwayat Transaksi (10 terakhir)</h3>
 {% if transactions %}
+    <style>
+        .transaction-positive { color: green; }
+        .transaction-negative { color: red; }
+    </style>
     <table>
         <thead><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Deskripsi</th><th>Rekening Terkait</th></tr></thead>
         <tbody>
@@ -32,7 +36,8 @@
         <tr>
             <td>{{ t.timestamp_str }}</td>
             <td>{{ t.type }}</td>
-            <td class="{% if t.amount > 0 %}positive{% else %}negative{% endif %}">{{ "%.2f"|format(t.amount) }}</td>
+            <td class="{{ 'transaction-positive' if t.amount > 0 else 'transaction-negative' }}">{{ "%.2f"|format(t.amount) }}</td>
+            <!-- RENTAN: menampilkan deskripsi tanpa escape -->
             <td>{{ t.description|safe or '-' }}</td>
             <td>{{ t.related_username or '-' }}</td>
         </tr>
