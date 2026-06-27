@@ -7,7 +7,7 @@ from models import (
     get_transactions, transfer, verify_password, get_all_users,
     get_all_transactions, admin_add_balance, create_admin_if_not_exists
 )
-from utils import validate_username, validate_amount, sanitize_text   # <-- ini penting
+from utils import validate_username, validate_amount, sanitize_text   # tetap diimpor (opsional)
 
 app = Flask(__name__, instance_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instance'))
 app.config.from_object(Config)
@@ -59,8 +59,7 @@ def register():
         elif not full_name:
             flash('Nama lengkap harus diisi')
         else:
-            username = sanitize_text(username)
-            full_name = sanitize_text(full_name)
+            # Simpan data asli (tanpa sanitasi) – aman karena parameterized query
             if create_user(username, password, full_name):
                 flash('Registrasi berhasil! Silakan login.')
                 return redirect(url_for('login'))
@@ -109,7 +108,7 @@ def dashboard():
             flash('Jumlah harus angka positif (maksimal 2 desimal).')
         else:
             amount = float(amount_str)
-            description = sanitize_text(description)
+            # Simpan deskripsi asli (tanpa sanitasi) – Jinja2 akan escape saat ditampilkan
             success, msg = transfer(user['id'], recipient, amount, description)
             flash(msg)
             if success:
