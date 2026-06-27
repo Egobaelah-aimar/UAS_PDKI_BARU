@@ -5,10 +5,10 @@ from config import Config
 def get_db_connection():
     return pymysql.connect(
         host=Config.DB_HOST,
+        port=Config.DB_PORT,
         user=Config.DB_USER,
         password=Config.DB_PASSWORD,
         database=Config.DB_NAME,
-        port=Config.DB_PORT,          # tambahkan port
         cursorclass=pymysql.cursors.DictCursor,
         autocommit=True
     )
@@ -86,10 +86,17 @@ def get_transactions(user_id, limit=10):
                 LIMIT %s
             """
             cur.execute(sql, (user_id, limit))
-            return cur.fetchall()
+            transactions = cur.fetchall()
+            for t in transactions:
+                if t.get('timestamp'):
+                    t['timestamp_str'] = t['timestamp'].strftime('%d-%m-%Y %H:%M')
+                else:
+                    t['timestamp_str'] = '-'
+            return transactions
     finally:
         conn.close()
 
+# ========== TRANSFER (AMAN) – DENGAN KONVERSI FLOAT ==========
 def transfer(sender_id, recipient_username, amount, description=''):
     sender = get_user_by_id(sender_id)
     if not sender:
@@ -99,16 +106,20 @@ def transfer(sender_id, recipient_username, amount, description=''):
     if not recipient:
         return False, "Penerima tidak ditemukan"
 
-    if sender['saldo'] < amount:
+    # Konversi saldo ke float untuk menghindari None/Decimal error
+    sender_saldo = float(sender['saldo'] or 0)
+    recipient_saldo = float(recipient['saldo'] or 0)
+
+    if sender_saldo < amount:
         return False, "Saldo tidak cukup"
 
     if sender_id == recipient['id']:
         return False, "Tidak dapat transfer ke diri sendiri"
 
-    new_sender_saldo = sender['saldo'] - amount
-    update_saldo(sender_id, new_sender_saldo)
+    new_sender_saldo = sender_saldo - amount
+    new_recipient_saldo = recipient_saldo + amount
 
-    new_recipient_saldo = recipient['saldo'] + amount
+    update_saldo(sender_id, new_sender_saldo)
     update_saldo(recipient['id'], new_recipient_saldo)
 
     add_transaction(sender_id, -amount, 'transfer', description, recipient['id'])
@@ -116,7 +127,6 @@ def transfer(sender_id, recipient_username, amount, description=''):
 
     return True, "Transfer berhasil"
 
-# ========== Admin Functions ==========
 def get_all_users():
     conn = get_db_connection()
     try:
@@ -140,7 +150,13 @@ def get_all_transactions(limit=50):
                 LIMIT %s
             """
             cur.execute(sql, (limit,))
-            return cur.fetchall()
+            transactions = cur.fetchall()
+            for t in transactions:
+                if t.get('timestamp'):
+                    t['timestamp_str'] = t['timestamp'].strftime('%d-%m-%Y %H:%M')
+                else:
+                    t['timestamp_str'] = '-'
+            return transactions
     finally:
         conn.close()
 
@@ -148,13 +164,12 @@ def admin_add_balance(user_id, amount):
     user = get_user_by_id(user_id)
     if not user:
         return False, "User tidak ditemukan"
-    new_saldo = user['saldo'] + amount
+    new_saldo = float(user['saldo'] or 0) + amount
     update_saldo(user_id, new_saldo)
     add_transaction(user_id, amount, 'deposit', f"Penambahan saldo oleh admin", None)
     return True, "Saldo berhasil ditambahkan"
 
 def create_admin_if_not_exists():
-    """Buat akun admin default jika belum ada."""
     admin = get_user_by_username('admin')
     if not admin:
         hashed = hash_password('admin123')
